@@ -333,7 +333,10 @@ export default function App() {
         </section>
         <footer className="border-t border-slate-800 pt-4 text-center text-xs text-slate-500">
           Fan-made tool. Not affiliated with or endorsed by Moonton or Mobile
-          Legends: Bang Bang.
+          Legends: Bang Bang. {' '}
+<a href="https://github.com/Jhay0617/busseng-project" target="_blank" rel="noreferrer" className="text-cyan-400 underline">
+  Source code (GPL-3.0)
+</a>
         </footer>
       </main>
     </div>
