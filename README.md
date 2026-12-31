@@ -49,4 +49,4 @@ Mobile screens vary across notch styles and MLBB HUD settings (`20:9` is current
 ## License & Disclaimer
 
 - **License:** Distributed under the **GNU General Public License v3.0 (GPL-3.0)**. See [`LICENSE`](./LICENSE) for full terms.
-- **Disclaimer:** The Busseng Project is an independent fan-made creator tool and is **not affiliated with, endorsed, sponsored, or approved by MOONTON Games or Mobile Legends: Bang Bang**. All game trademarks and copyrights belong to their respective owners.
+- **Disclaimer:** The Busseng Project is an independent fan-made creator tool and is **not affiliated with, endorsed, sponsored, or approved by MOONTON Games or Mobile Legends: Bang Bang**. All game trademarks and copyrights belong to their respective owners. Video export uses [ffmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm); its `@ffmpeg/core` is licensed under GPL-2.0-or-later. This project is licensed under GPL-3.0.
