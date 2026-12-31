@@ -331,6 +331,11 @@ export default function App() {
             </p>
           )}
         </section>
+        <details className="mt-3">
+        <summary className="cursor-pointer text-amber-400">Support Busseng</summary>
+        <img src="/gcash-qr.jpg" alt="GCash QR code to support Busseng" className="mx-auto mt-2 w-48" />
+          <p className="mt-1">Optional tip through GCash. The app stays free.</p>
+          </details>
         <footer className="border-t border-slate-800 pt-4 text-center text-xs text-slate-500">
           Fan-made tool. Not affiliated with or endorsed by Moonton or Mobile
           Legends: Bang Bang. {' '}
