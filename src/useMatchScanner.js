@@ -3,21 +3,19 @@ import { createWorker } from 'tesseract.js';
 import { detectPreset, presetBox } from './hud';
 
 const STEP = 1;
-const W = 184; // digit enlarged 4x for reading
+const W = 184;            // digit enlarged 4x for reading
 const H = 128;
 const PAD = 20;
-const BRIGHT = 115; // darkest channel needed to count as digit text
-const HOLD = 2; // same number needed this many samples in a row
-const LEAD = 8; // seconds kept before the first kill
-const GROUP_GAP = 10; // kills this close share one clip
+const BRIGHT = 115;       // darkest channel needed to count as digit text
+const HOLD = 2;           // same number needed this many samples in a row
+const LEAD = 8;           // seconds kept before the first kill
+const GROUP_GAP = 10;     // kills this close share one clip
 const MAX_CLIPS = Infinity;
 const MAX_AUDIO_BYTES = 700 * 1024 * 1024;
 
 const abortError = () => new DOMException('Scan cancelled', 'AbortError');
 const mmss = (t) =>
-  `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(
-    Math.floor(t % 60)
-  ).padStart(2, '0')}`;
+  `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 function waitFor(video, event, signal, trigger) {
   return new Promise((resolve, reject) => {
@@ -30,15 +28,9 @@ function waitFor(video, event, signal, trigger) {
       err ? reject(err) : resolve();
     };
     const onOk = () => done();
-    const onError = () =>
-      done(
-        new Error('The browser could not decode this video. Try an H.264 MP4.')
-      );
+    const onError = () => done(new Error('The browser could not decode this video. Try an H.264 MP4.'));
     const onAbort = () => done(abortError());
-    const timer = setTimeout(
-      () => done(new Error('The video stopped responding while seeking.')),
-      15000
-    );
+    const timer = setTimeout(() => done(new Error('The video stopped responding while seeking.')), 15000);
     video.addEventListener(event, onOk);
     video.addEventListener('error', onError);
     signal.addEventListener('abort', onAbort);
@@ -67,17 +59,7 @@ export function readCrop(ocr, video, box) {
   const { videoWidth: vw, videoHeight: vh } = video;
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(
-    video,
-    box.x * vw,
-    box.y * vh,
-    box.w * vw,
-    box.h * vh,
-    PAD,
-    PAD,
-    W,
-    H
-  );
+  ctx.drawImage(video, box.x * vw, box.y * vh, box.w * vw, box.h * vh, PAD, PAD, W, H);
   return readNumber(ocr, ctx);
 }
 
@@ -89,10 +71,7 @@ function counter() {
   return {
     events,
     add(value, time) {
-      if (value === null) {
-        pending = null;
-        return;
-      }
+      if (value === null) { pending = null; return; }
       if (pending?.value === value) pending.held++;
       else pending = { value, time, held: 1 };
       if (known === null) {
@@ -120,17 +99,10 @@ async function findKills(url, signal, onProgress, stats, custom) {
 
   try {
     ocr = await createWorker('eng');
-    await ocr.setParameters({
-      tessedit_char_whitelist: '0123456789',
-      tessedit_pageseg_mode: '8',
-    });
-    await waitFor(video, 'loadeddata', signal, () => {
-      video.src = url;
-    });
+    await ocr.setParameters({ tessedit_char_whitelist: '0123456789', tessedit_pageseg_mode: '8' });
+    await waitFor(video, 'loadeddata', signal, () => { video.src = url; });
     if (!Number.isFinite(video.duration)) {
-      await waitFor(video, 'seeked', signal, () => {
-        video.currentTime = 1e101;
-      });
+      await waitFor(video, 'seeked', signal, () => { video.currentTime = 1e101; });
     }
     const { duration, videoWidth: vw, videoHeight: vh } = video;
     if (!Number.isFinite(duration) || duration <= 20) {
@@ -139,33 +111,18 @@ async function findKills(url, signal, onProgress, stats, custom) {
 
     const kill = custom ?? presetBox(detectPreset(vw / vh), vw, vh);
     // The assist digit sits 4.375 box heights to the right of the kill digit
-    const crops = {
-      kills: kill,
-      assists: { ...kill, x: kill.x + (kill.h * vh * 4.375) / vw },
-    };
+    const crops = { kills: kill, assists: { ...kill, x: kill.x + (kill.h * vh * 4.375) / vw } };
     const counters = Object.fromEntries(stats.map((name) => [name, counter()]));
     let readable = 0;
     let total = 0;
 
     for (let time = 15; time < duration; time += STEP) {
-      await waitFor(video, 'seeked', signal, () => {
-        video.currentTime = time;
-      });
+      await waitFor(video, 'seeked', signal, () => { video.currentTime = time; });
       for (const name of stats) {
         const crop = crops[name];
         ctx.fillStyle = '#fff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(
-          video,
-          crop.x * vw,
-          crop.y * vh,
-          crop.w * vw,
-          crop.h * vh,
-          PAD,
-          PAD,
-          W,
-          H
-        );
+        ctx.drawImage(video, crop.x * vw, crop.y * vh, crop.w * vw, crop.h * vh, PAD, PAD, W, H);
         const value = await readNumber(ocr, ctx);
         total++;
         if (value !== null) readable++;
@@ -175,13 +132,7 @@ async function findKills(url, signal, onProgress, stats, custom) {
     }
     const kills = counters.kills.events;
     const assists = counters.assists?.events ?? [];
-    return {
-      kills,
-      assists,
-      duration,
-      ratio: vw / vh,
-      readable: readable / total,
-    };
+    return { kills, assists, duration, ratio: vw / vh, readable: readable / total };
   } finally {
     video.removeAttribute('src');
     video.load();
@@ -193,9 +144,7 @@ async function findKills(url, signal, onProgress, stats, custom) {
 async function loudness(file, signal) {
   const buffer = await file.arrayBuffer();
   if (signal.aborted) throw abortError();
-  const audio = await new OfflineAudioContext(1, 1, 8000).decodeAudioData(
-    buffer
-  );
+  const audio = await new OfflineAudioContext(1, 1, 8000).decodeAudioData(buffer);
   const data = audio.getChannelData(0);
   const size = audio.sampleRate;
   const rms = [];
@@ -210,7 +159,7 @@ async function loudness(file, signal) {
 
 function pickClips(events, rms, duration) {
   const groups = [];
-  for (const t of kills) {
+  for (const t of events) {
     const last = groups[groups.length - 1];
     if (last && t - last[last.length - 1] <= GROUP_GAP) last.push(t);
     else groups.push([t]);
@@ -221,9 +170,7 @@ function pickClips(events, rms, duration) {
     .map((g) => {
       const first = g[0];
       const last = g[g.length - 1];
-      const around =
-        rms?.slice(Math.max(0, Math.floor(first - 2)), Math.ceil(last + 2)) ??
-        [];
+      const around = rms?.slice(Math.max(0, Math.floor(first - 2)), Math.ceil(last + 2)) ?? [];
       const loud = around.reduce((m, v) => Math.max(m, v), 0) / max;
       return {
         peakTime: first,
@@ -237,15 +184,7 @@ function pickClips(events, rms, duration) {
     .sort((a, b) => a.startTime - b.startTime);
 }
 
-const IDLE = {
-  status: 'idle',
-  progress: 0,
-  currentTime: 0,
-  stage: '',
-  clips: [],
-  error: '',
-  warnings: [],
-};
+const IDLE = { status: 'idle', progress: 0, currentTime: 0, stage: '', clips: [], error: '', warnings: [] };
 
 export default function useMatchScanner() {
   const [state, setState] = useState(IDLE);
@@ -279,15 +218,12 @@ export default function useMatchScanner() {
       const { kills, assists, duration, readable } = await findKills(
         url,
         signal,
-        (f, currentTime) =>
-          update({ progress: Math.floor(f * 90), currentTime }),
+        (f, currentTime) => update({ progress: Math.floor(f * 90), currentTime }),
         support ? ['kills', 'assists'] : ['kills'],
         box
       );
       // In support mode a kill counts double when ranking clips
-      const events = support
-        ? [...kills, ...kills, ...assists].sort((a, b) => a - b)
-        : kills;
+      const events = support ? [...kills, ...kills, ...assists].sort((a, b) => a - b) : kills;
 
       const warnings = [
         kills.length
@@ -295,16 +231,12 @@ export default function useMatchScanner() {
           : 'No kill count changes were found.',
       ];
       if (support) {
-        warnings.push(
-          assists.length
-            ? `Assist count changed at: ${assists.map(mmss).join(', ')}`
-            : 'No assist count changes were found.'
-        );
+        warnings.push(assists.length
+          ? `Assist count changed at: ${assists.map(mmss).join(', ')}`
+          : 'No assist count changes were found.');
       }
       if (readable < 0.7) {
-        warnings.push(
-          'A KDA digit was often unreadable. Check that the KDA is visible.'
-        );
+        warnings.push('A KDA digit was often unreadable. Check that the KDA is visible.');
       }
 
       let rms = null;
@@ -314,20 +246,12 @@ export default function useMatchScanner() {
           rms = await loudness(file, signal);
         } catch (err) {
           if (signal.aborted) throw err;
-          warnings.push(
-            'Audio could not be decoded, so clips are ranked by kills only.'
-          );
+          warnings.push('Audio could not be decoded, so clips are ranked by kills only.');
         }
       }
       if (signal.aborted) return;
 
-      update({
-        status: 'done',
-        progress: 100,
-        stage: '',
-        warnings,
-        clips: pickClips(kills, rms, duration),
-      });
+      update({ status: 'done', progress: 100, stage: '', warnings, clips: pickClips(events, rms, duration) });
     } catch (err) {
       update({ status: 'error', error: err.message });
     }
