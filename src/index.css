@@ -1,0 +1,145 @@
+@import 'tailwindcss';
+
+/* Unlayered rules on purpose: they override the Tailwind classes in App.jsx */
+
+:root {
+  color-scheme: dark;
+  --cyan: #22d3ee;
+  --amber: #fbbf24;
+  --panel: #0b1328;
+  --line: #1e2b4a;
+  --cut: polygon(
+    12px 0,
+    100% 0,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    0 100%,
+    0 12px
+  );
+}
+
+body {
+  margin: 0;
+  background: #020617;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+/* soft cyan and amber arena lights */
+#root > div {
+  background: radial-gradient(
+      700px 380px at 10% 0%,
+      rgb(34 211 238 / 0.14),
+      transparent 70%
+    ),
+    radial-gradient(
+      600px 360px at 100% 12%,
+      rgb(251 191 36 / 0.09),
+      transparent 70%
+    ),
+    #020617;
+}
+
+h1,
+h2,
+h3,
+button {
+  font-family: Bahnschrift, 'Arial Narrow', 'Roboto Condensed', system-ui,
+    sans-serif;
+}
+
+header {
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(
+      90deg,
+      var(--cyan),
+      transparent 45%,
+      transparent 55%,
+      var(--amber)
+    )
+    1;
+}
+
+header h1 {
+  font-size: 2rem;
+  text-shadow: 3px 3px 0 rgb(34 211 238 / 0.35);
+}
+
+/* dropzone */
+main > label {
+  padding: 3rem 1.5rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  clip-path: var(--cut);
+  transition: background-color 0.15s;
+}
+main > label:hover {
+  border-color: var(--cyan);
+  background: #0e1a36;
+}
+main > label.border-amber-400 {
+  border-color: var(--amber);
+  background: #1c1a14;
+}
+main > label:focus-within {
+  outline: 2px solid var(--cyan);
+  outline-offset: -6px;
+}
+
+/* buttons */
+button {
+  clip-path: var(--cut);
+  border-radius: 0;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -5px;
+}
+button.bg-amber-400 {
+  background: linear-gradient(180deg, #fde68a, #f59e0b);
+}
+button.bg-amber-400:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+/* progress */
+[role='progressbar'] {
+  height: 10px;
+  background: var(--line);
+  transform: skewX(-20deg);
+}
+[role='progressbar'] > div {
+  background: linear-gradient(90deg, var(--cyan), var(--amber));
+  transition: width 0.2s linear;
+}
+
+/* clip cards */
+ol > li {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--amber);
+}
+ol > li video {
+  border: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+header {
+  padding-inline: 0;
+}
+
+header > div,
+main {
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 3rem);
+}
